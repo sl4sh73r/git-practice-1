@@ -45,10 +45,7 @@ def summarize(db, name, cfg, period):
     downtime = sum(x["minutes"] for x in incidents)
     total = len(rows)*period.step
     limit = total*(100-cfg["target"])/100
-    daily = []
-    for day, samples in groupby(rows, key=lambda r: r[0]//1440):
-        values = list(samples)
-        daily.append((stamp(day*1440)[:10], sum(r[1]=="U" for r in values)/len(values)*100))
+    daily = daily_rates(rows)
     active = bool(incidents and not incidents[-1]["closed"]
                   and incidents[-1]["start"] + incidents[-1]["minutes"] == period.stop)
     current = "нет данных"
@@ -71,3 +68,11 @@ def weekly(db, config, stop):
                      for end in (stop, stop-10080)]
         yield (f"{name}: {now['uptime']}% (прошлая неделя {prev['uptime']}%), "
                f"простой {now['minutes']} мин, {now['cost']} руб., {now['decision']}")
+
+
+def daily_rates(rows):
+    daily = []
+    for day, samples in groupby(rows, key=lambda r: r[0]//1440):
+        values = list(samples)
+        daily.append((stamp(day*1440)[:10], sum(r[1]=="U" for r in values)/len(values)*100))
+    return daily

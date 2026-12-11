@@ -31,11 +31,27 @@ def ping(cfg):
     return result.returncode == 0, None
 
 
+class Handler:
+    """Resolve one kind of target or delegate to the next handler."""
+    def __init__(self, key, strategy, successor=None):
+        self.key = key
+        self.strategy = strategy
+        self.successor = successor
+
+    def resolve(self, cfg):
+        if self.key in cfg:
+            return self.strategy
+        if self.successor:
+            return self.successor.resolve(cfg)
+        raise ValueError("Configure tcp, ping or url")
+
+
+CHAIN = Handler("tcp", tcp, Handler("ping", ping, Handler("url", http)))
+
+
 def factory(cfg):
-    for key, strategy in (("tcp", tcp), ("ping", ping), ("url", http)):
-        if key in cfg:
-            return strategy
-    raise ValueError("Configure tcp, ping or url")
+    """Return a callable probe for one service."""
+    return CHAIN.resolve(cfg)
 
 
 def probe(cfg):

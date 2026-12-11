@@ -72,3 +72,13 @@ class Monitoring(unittest.TestCase):
         self.simulate("DDD")
         self.db.execute("DELETE FROM checks WHERE ts=1")
         self.assertEqual(self.summary(3)["minutes"],0)
+
+    def test_chain_order(self):
+        self.assertIs(probes.factory({"tcp": [], "url": "a"}), probes.tcp)
+
+    def test_legacy_measures(self):
+        import metrics
+        rows = [dict(status="up",response_ms="300"),dict(status="down",response_ms="0")]
+        self.assertEqual(metrics.successful_times(rows), [300])
+        self.assertEqual(metrics.p95_response(rows), 300)
+        self.assertEqual(metrics.avg_response(rows), 300)

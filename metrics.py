@@ -20,15 +20,20 @@ def availability(checks):
     return 100 * ok / len(checks)
 
 
+def successful_times(checks):
+    """Длительность только успешных запросов, в миллисекундах."""
+    return [int(c["response_ms"]) for c in checks if c["status"] == "up"]
+
+
 def avg_response(checks):
-    times = [int(c["response_ms"]) for c in checks if c["status"] == "up"]
+    times = successful_times(checks)
     if not times:
         return 0
     return round(sum(times) / len(times), 1)
 
 
 def p95_response(checks):
-    times = sorted(int(c["response_ms"]) for c in checks if c["status"] == "up")
+    times = sorted(successful_times(checks))
     if not times:
         return 0
     return times[max(0, round(0.95 * len(times)) - 1)]

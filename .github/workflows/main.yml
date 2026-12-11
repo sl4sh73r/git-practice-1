@@ -21,6 +21,13 @@ jobs:
           git archive --format=zip -o dist/PulseWatch.zip HEAD
           for file in *.py; do python -m pydoc -w "${file%.py}"; done
           mv *.html dist/
+      - name: Capture demo
+        run: |
+          python app.py &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/health
+          google-chrome --headless --disable-gpu --window-size=1280,1080 --virtual-time-budget=3000 --screenshot=dist/dashboard.png http://127.0.0.1:8080/
       - uses: actions/upload-artifact@v4
         with:
           name: PulseWatch-${{ github.sha }}
@@ -38,3 +45,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.html_url }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+  candidate:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release' && github.repository == 'sl4sh73r/git-practice-1'
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if ! git ls-remote --exit-code origin refs/tags/v2.0.0-rc.1; then
+            git tag v2.0.0-rc.1
+            git push origin refs/tags/v2.0.0-rc.1
+          fi
