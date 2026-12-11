@@ -1,0 +1,791 @@
+ROUND 1 RED: windows('') -> []
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ERROR
+
+======================================================================
+ERROR: test_01_empty (test_incidents.IncidentTests.test_01_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 9, in test_01_empty
+    self.assertEqual(inc.windows(''), [])
+                     ^^^^^^^^^^^
+AttributeError: module 'incidents' has no attribute 'windows'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+
+--- 
++++ 
+@@ -1 +1,5 @@
+ """Confirmed outages. End index is exclusive."""
++
++
++def windows(series):
++    return []
+ROUND 1 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+ROUND 2 RED: windows('DD') -> [(0, 2)]
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... FAIL
+
+======================================================================
+FAIL: test_02_pair (test_incidents.IncidentTests.test_02_pair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 12, in test_02_pair
+    self.assertEqual(inc.windows('DD'), [(0, 2)])
+AssertionError: Lists differ: [] != [(0, 2)]
+
+Second list contains 1 additional elements.
+First extra element 0:
+(0, 2)
+
+- []
++ [(0, 2)]
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=1)
+
+--- 
++++ 
+@@ -2,4 +2,4 @@
+ 
+ 
+ def windows(series):
+-    return []
++    return [(0, 2)] if series == 'DD' else []
+ROUND 2 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+
+ROUND 3 RED: windows('DDD') -> [(0, 3)]
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... FAIL
+
+======================================================================
+FAIL: test_03_long (test_incidents.IncidentTests.test_03_long)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 15, in test_03_long
+    self.assertEqual(inc.windows('DDD'), [(0, 3)])
+AssertionError: Lists differ: [] != [(0, 3)]
+
+Second list contains 1 additional elements.
+First extra element 0:
+(0, 3)
+
+- []
++ [(0, 3)]
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (failures=1)
+
+--- 
++++ 
+@@ -2,4 +2,6 @@
+ 
+ 
+ def windows(series):
+-    return [(0, 2)] if series == 'DD' else []
++    if series.startswith('DD'):
++        return [(0, len(series))]
++    return []
+ROUND 3 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+ROUND 4 RED: windows('UDD') -> [(1, 3)]
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... FAIL
+
+======================================================================
+FAIL: test_04_offset (test_incidents.IncidentTests.test_04_offset)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 18, in test_04_offset
+    self.assertEqual(inc.windows('UDD'), [(1, 3)])
+AssertionError: Lists differ: [] != [(1, 3)]
+
+Second list contains 1 additional elements.
+First extra element 0:
+(1, 3)
+
+- []
++ [(1, 3)]
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (failures=1)
+
+--- 
++++ 
+@@ -2,6 +2,5 @@
+ 
+ 
+ def windows(series):
+-    if series.startswith('DD'):
+-        return [(0, len(series))]
+-    return []
++    start = series.find('DD')
++    return [(start, len(series))] if start >= 0 else []
+ROUND 4 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+
+ROUND 5 RED: windows('DDU') -> [(0, 2)]
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... FAIL
+
+======================================================================
+FAIL: test_05_recovery (test_incidents.IncidentTests.test_05_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 21, in test_05_recovery
+    self.assertEqual(inc.windows('DDU'), [(0, 2)])
+AssertionError: Lists differ: [(0, 3)] != [(0, 2)]
+
+First differing element 0:
+(0, 3)
+(0, 2)
+
+- [(0, 3)]
+?      ^
+
++ [(0, 2)]
+?      ^
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+FAILED (failures=1)
+
+--- 
++++ 
+@@ -3,4 +3,5 @@
+ 
+ def windows(series):
+     start = series.find('DD')
+-    return [(start, len(series))] if start >= 0 else []
++    end = series.find('U', start)
++    return [(start, end if end >= 0 else len(series))] if start >= 0 else []
+ROUND 5 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+
+ROUND 6 RED: windows('DDUDD') -> [(0, 2), (3, 5)]
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... FAIL
+
+======================================================================
+FAIL: test_06_repeat (test_incidents.IncidentTests.test_06_repeat)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 24, in test_06_repeat
+    self.assertEqual(inc.windows('DDUDD'), [(0, 2), (3, 5)])
+AssertionError: Lists differ: [(0, 2)] != [(0, 2), (3, 5)]
+
+Second list contains 1 additional elements.
+First extra element 1:
+(3, 5)
+
+- [(0, 2)]
++ [(0, 2), (3, 5)]
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=1)
+
+--- 
++++ 
+@@ -1,7 +1,6 @@
+ """Confirmed outages. End index is exclusive."""
++import re
+ 
+ 
+ def windows(series):
+-    start = series.find('DD')
+-    end = series.find('U', start)
+-    return [(start, end if end >= 0 else len(series))] if start >= 0 else []
++    return [match.span() for match in re.finditer('D{2,}', series)]
+ROUND 6 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+
+ROUND 7 RED: windows('X') -> ValueError
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... FAIL
+
+======================================================================
+FAIL: test_07_invalid (test_incidents.IncidentTests.test_07_invalid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 27, in test_07_invalid
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+FAILED (failures=1)
+
+--- 
++++ 
+@@ -3,4 +3,6 @@
+ 
+ 
+ def windows(series):
++    if set(series) - set('UD'):
++        raise ValueError('Expected U or D')
+     return [match.span() for match in re.finditer('D{2,}', series)]
+ROUND 7 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.000s
+
+OK
+
+REFACTOR
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.000s
+
+OK
+
+ROUND 8 RED: minutes('DD') -> 2
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ERROR
+
+======================================================================
+ERROR: test_08_minutes (test_incidents.IncidentTests.test_08_minutes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 31, in test_08_minutes
+    self.assertEqual(inc.minutes('DD'), 2)
+                     ^^^^^^^^^^^
+AttributeError: module 'incidents' has no attribute 'minutes'
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+FAILED (errors=1)
+
+--- 
++++ 
+@@ -8,3 +8,7 @@
+     if set(series) - VALID:
+         raise ValueError('Expected U or D')
+     return [match.span() for match in re.finditer('D{2,}', series)]
++
++
++def minutes(series):
++    return 2
+ROUND 8 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+
+ROUND 9 RED: minutes('DUD') -> 0
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... FAIL
+
+======================================================================
+FAIL: test_09_isolated (test_incidents.IncidentTests.test_09_isolated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 34, in test_09_isolated
+    self.assertEqual(inc.minutes('DUD'), 0)
+AssertionError: 2 != 0
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+FAILED (failures=1)
+
+--- 
++++ 
+@@ -11,4 +11,4 @@
+ 
+ 
+ def minutes(series):
+-    return 2
++    return sum(end - start for start, end in windows(series))
+ROUND 9 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.000s
+
+OK
+
+ROUND 10 RED: minutes('DD', 5) -> 10
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ERROR
+
+======================================================================
+ERROR: test_10_interval (test_incidents.IncidentTests.test_10_interval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 37, in test_10_interval
+    self.assertEqual(inc.minutes('DD', 5), 10)
+                     ^^^^^^^^^^^^^^^^^^^^
+TypeError: minutes() takes 1 positional argument but 2 were given
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+FAILED (errors=1)
+
+--- 
++++ 
+@@ -10,5 +10,5 @@
+     return [match.span() for match in re.finditer('D{2,}', series)]
+ 
+ 
+-def minutes(series):
+-    return sum(end - start for start, end in windows(series))
++def minutes(series, interval=1):
++    return interval * sum(end - start for start, end in windows(series))
+ROUND 10 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.000s
+
+OK
+
+ROUND 11 RED: minutes('DD', 0) -> ValueError
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval) ... FAIL
+
+======================================================================
+FAIL: test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 40, in test_11_bad_interval
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.001s
+
+FAILED (failures=1)
+
+--- 
++++ 
+@@ -11,4 +11,6 @@
+ 
+ 
+ def minutes(series, interval=1):
++    if interval <= 0:
++        raise ValueError('Positive interval required')
+     return interval * sum(end - start for start, end in windows(series))
+ROUND 11 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.001s
+
+OK
+
+REFACTOR
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.000s
+
+OK
+
+ROUND 12 RED: loss(0, 100) -> 0
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval) ... ok
+test_12_cost (test_incidents.IncidentTests.test_12_cost) ... ERROR
+
+======================================================================
+ERROR: test_12_cost (test_incidents.IncidentTests.test_12_cost)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 44, in test_12_cost
+    self.assertEqual(inc.loss(0, 100), 0)
+                     ^^^^^^^^
+AttributeError: module 'incidents' has no attribute 'loss'
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.001s
+
+FAILED (errors=1)
+
+--- 
++++ 
+@@ -15,3 +15,7 @@
+         raise ValueError('Positive interval required')
+     samples = sum(end - start for start, end in windows(series))
+     return interval * samples
++
++
++def loss(duration, rate):
++    return 0
+ROUND 12 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval) ... ok
+test_12_cost (test_incidents.IncidentTests.test_12_cost) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.001s
+
+OK
+
+ROUND 13 RED: loss(3, 125) -> 375
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval) ... ok
+test_12_cost (test_incidents.IncidentTests.test_12_cost) ... ok
+test_13_paid (test_incidents.IncidentTests.test_13_paid) ... FAIL
+
+======================================================================
+FAIL: test_13_paid (test_incidents.IncidentTests.test_13_paid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 47, in test_13_paid
+    self.assertEqual(inc.loss(3, 125), 375)
+AssertionError: 0 != 375
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.001s
+
+FAILED (failures=1)
+
+--- 
++++ 
+@@ -18,4 +18,4 @@
+ 
+ 
+ def loss(duration, rate):
+-    return 0
++    return duration * rate
+ROUND 13 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval) ... ok
+test_12_cost (test_incidents.IncidentTests.test_12_cost) ... ok
+test_13_paid (test_incidents.IncidentTests.test_13_paid) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.000s
+
+OK
+
+ROUND 14 RED: loss(1, -1) -> ValueError
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval) ... ok
+test_12_cost (test_incidents.IncidentTests.test_12_cost) ... ok
+test_13_paid (test_incidents.IncidentTests.test_13_paid) ... ok
+test_14_bad_rate (test_incidents.IncidentTests.test_14_bad_rate) ... FAIL
+
+======================================================================
+FAIL: test_14_bad_rate (test_incidents.IncidentTests.test_14_bad_rate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 50, in test_14_bad_rate
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.001s
+
+FAILED (failures=1)
+
+--- 
++++ 
+@@ -18,4 +18,6 @@
+ 
+ 
+ def loss(duration, rate):
++    if rate < 0:
++        raise ValueError('Negative rate')
+     return duration * rate
+ROUND 14 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval) ... ok
+test_12_cost (test_incidents.IncidentTests.test_12_cost) ... ok
+test_13_paid (test_incidents.IncidentTests.test_13_paid) ... ok
+test_14_bad_rate (test_incidents.IncidentTests.test_14_bad_rate) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.001s
+
+OK
+
+ROUND 15 RED: loss(-1, 10) -> ValueError
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval) ... ok
+test_12_cost (test_incidents.IncidentTests.test_12_cost) ... ok
+test_13_paid (test_incidents.IncidentTests.test_13_paid) ... ok
+test_14_bad_rate (test_incidents.IncidentTests.test_14_bad_rate) ... ok
+test_15_bad_duration (test_incidents.IncidentTests.test_15_bad_duration) ... FAIL
+
+======================================================================
+FAIL: test_15_bad_duration (test_incidents.IncidentTests.test_15_bad_duration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bc5400b4043f/repo/test_incidents.py", line 54, in test_15_bad_duration
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.001s
+
+FAILED (failures=1)
+
+--- 
++++ 
+@@ -18,6 +18,6 @@
+ 
+ 
+ def loss(duration, rate):
+-    if rate < 0:
+-        raise ValueError('Negative rate')
++    if rate < 0 or duration < 0:
++        raise ValueError('Negative cost input')
+     return duration * rate
+ROUND 15 GREEN
+test_01_empty (test_incidents.IncidentTests.test_01_empty) ... ok
+test_02_pair (test_incidents.IncidentTests.test_02_pair) ... ok
+test_03_long (test_incidents.IncidentTests.test_03_long) ... ok
+test_04_offset (test_incidents.IncidentTests.test_04_offset) ... ok
+test_05_recovery (test_incidents.IncidentTests.test_05_recovery) ... ok
+test_06_repeat (test_incidents.IncidentTests.test_06_repeat) ... ok
+test_07_invalid (test_incidents.IncidentTests.test_07_invalid) ... ok
+test_08_minutes (test_incidents.IncidentTests.test_08_minutes) ... ok
+test_09_isolated (test_incidents.IncidentTests.test_09_isolated) ... ok
+test_10_interval (test_incidents.IncidentTests.test_10_interval) ... ok
+test_11_bad_interval (test_incidents.IncidentTests.test_11_bad_interval) ... ok
+test_12_cost (test_incidents.IncidentTests.test_12_cost) ... ok
+test_13_paid (test_incidents.IncidentTests.test_13_paid) ... ok
+test_14_bad_rate (test_incidents.IncidentTests.test_14_bad_rate) ... ok
+test_15_bad_duration (test_incidents.IncidentTests.test_15_bad_duration) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.001s
+
+OK
+
