@@ -18,7 +18,7 @@ from probes import tick
 def export(rows):
     out = io.StringIO()
     writer = csv.writer(out, delimiter=";")
-    fields = "name status uptime target minutes budget remaining cost count mttr samples decision".split()
+    fields = "name status uptime target minutes budget remaining cost count mttr samples coverage missing planned decision".split()
     writer.writerow(fields)
     for row in rows:
         writer.writerow([row[k] for k in fields])

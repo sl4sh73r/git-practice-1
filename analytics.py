@@ -35,7 +35,12 @@ def batches(rows, step):
 def summarize(db, name, cfg, period):
     data = db.execute("SELECT ts,state,ms,code FROM checks WHERE name=? "
                       "AND ts>=? AND ts<? ORDER BY ts", (name, period.start, period.stop))
-    rows = [r for r in data if r[1] != "M"]
+    raw = list(data)
+    planned = sum(r[1] == "M" for r in raw)
+    expected = len(range(period.start, period.stop, period.step))
+    missing = max(0, expected - len(raw))
+    coverage = round(100 * len(raw) / expected, 3)
+    rows = [r for r in raw if r[1] != "M"]
     incidents = []
     for batch in batches(rows, period.step):
         for a, b in windows("".join(r[1] for r in batch)):
@@ -57,9 +62,11 @@ def summarize(db, name, cfg, period):
                 remaining=round(100*(limit-downtime)/limit, 1) if limit else None,
                 minutes=downtime, count=len(incidents), cost=loss(downtime, cfg["rate"]),
                 mttr=round(sum(closed)/len(closed), 1) if closed else None,
-                samples=len(rows), daily=daily, incidents=incidents,
-                decision=("недостаточно данных" if not total or current in ("нет данных","проверка")
-                          else "пауза" if active or downtime > limit else "можно выпускать"))
+                samples=len(rows), missing=missing, planned=planned, coverage=coverage, daily=daily, incidents=incidents,
+                decision=("недостаточно данных" if not total
+                          else "пауза" if active or downtime > limit
+                          else "недостаточно данных" if missing or current != "доступен"
+                          else "можно выпускать"))
 
 
 def weekly(db, config, stop):
