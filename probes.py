@@ -106,6 +106,8 @@ def transition(db, name, cfg, ts, notify):
         return
     start = ts-count+int(state == "D")
     team = cfg["team"]
+    if cfg.get("severity", "critical") == "critical":
+        team += "_ONCALL"
     if state == "U":
         kind = "восстановление"
     elif count == 2:

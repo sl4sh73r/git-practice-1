@@ -27,7 +27,7 @@ class Monitoring(unittest.TestCase):
 
     def test_one_message_each(self):
         notify = self.simulate("UDDDDU")
-        self.assertEqual([x.args[0] for x in notify.call_args_list], ["API","LEAD","API"])
+        self.assertEqual([x.args[0] for x in notify.call_args_list], ["API_ONCALL","LEAD","API_ONCALL"])
         self.assertEqual(self.summary(6)["mttr"],4)
 
     def test_maintenance(self):
@@ -82,3 +82,8 @@ class Monitoring(unittest.TestCase):
         self.assertEqual(metrics.successful_times(rows), [300])
         self.assertEqual(metrics.p95_response(rows), 300)
         self.assertEqual(metrics.avg_response(rows), 300)
+
+    def test_warning_goes_to_team(self):
+        self.cfg["severity"] = "warning"
+        notify = self.simulate("DDU")
+        self.assertEqual([x.args[0] for x in notify.call_args_list], ["API","API"])
