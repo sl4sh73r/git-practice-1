@@ -1,6 +1,6 @@
 # PulseWatch · 2.0 RC
 
-[Задачи и спринты](https://github.com/users/sl4sh73r/projects/6) · [CI](https://github.com/sl4sh73r/git-practice-1/actions) · [План и архитектура](docs/project.md) · [Демонстрация](docs/show.md)
+[Задачи и спринты](https://github.com/users/sl4sh73r/projects/6) · [CI](https://github.com/sl4sh73r/git-practice-1/actions) · [План и архитектура](docs/project.md) · [Демонстрация](docs/demo.md)
 
 API снова отвечает. Можно ли выпускать новую версию? PulseWatch показывает, сколько времени сервис был недоступен, сколько минут осталось до нарушения SLO и какова оценка потерь.
 
