@@ -1,0 +1,62 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseWatch · Надёжность</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#112a3e;font:15px Arial,sans-serif}
+header{background:#102e43;color:white}main,nav{max-width:1180px;margin:auto;padding:0 32px}
+nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{height:74px}strong{font-size:22px;letter-spacing:-.7px}nav b{color:#61e0bc}
+main{padding-bottom:50px}h1{font-size:32px;letter-spacing:-1px;margin:32px 0 22px}
+h2{font-size:20px;margin:27px 0 16px}h3{margin:0}small,footer{font-size:13px;color:#516779}
+select,a,button{padding:9px 14px;border:1px solid #cedae1;border-radius:8px;font:inherit;background:white;color:inherit;cursor:pointer;text-decoration:none}
+a{background:#123d56;color:white}section{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+article,.table{background:white;border:1px solid #dfe7ed;border-radius:14px;padding:21px;overflow:auto}
+em{display:inline-block;font:600 13px Arial;padding:6px 10px;border-radius:20px;background:#fff2d6;color:#885209}
+.ok{background:#def6ed;color:#006549}.bad{background:#ffe5e5;color:#a52d39}
+.big{font:bold 33px Arial;letter-spacing:-1px;margin:24px 0 5px}
+.chart{display:flex;gap:3px;height:40px;align-items:end;margin:18px 0 7px}
+i{flex:1;background:#15a483;border-radius:3px;min-width:1px}p{line-height:1.55}
+hr{border:none;border-top:1px solid #e1e9ed;margin:18px 0}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th,td{padding:12px;border-bottom:1px solid #e4ecf1}
+th{font:13px Arial;color:#526677}td:last-child{white-space:normal;overflow-wrap:anywhere;max-width:260px}
+footer{margin-top:18px}.table{padding:4px 10px 12px}
+@media(max-width:850px){section{grid-template-columns:1fr}main,nav{padding:0 15px}nav{height:95px}}
+</style>
+<header><nav><strong><b>∿</b> PulseWatch</strong><span id="mode"></span></nav></header>
+<main><div class="line"><h1>Надёжность сервисов</h1><div>
+<select aria-label="Период" id="days"><option value="1">Сутки</option><option value="7" selected>7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select>
+<a href="/report.csv" id="csv">Скачать CSV ↓</a></div></div>
+<section id="cards"></section><h2>Журнал инцидентов</h2>
+<div class="table"><table><thead><tr><th>Начало · UTC</th><th>Сервис</th><th>Код</th><th>Простой</th><th>Состояние</th><th>Причина и решение</th></tr></thead><tbody id="events"></tbody></table></div>
+<footer>График показывает долю успешных проб по дням UTC. Инцидент подтверждают две ошибки подряд. Потери рассчитаны по ставке за минуту.</footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let version=0;
+async function load(){
+ const id=++version, q='?days='+$('days').value;
+ const data=await (await fetch('/data'+q)).json();
+ if(id!==version)return;
+ $('mode').textContent=(data.demo?'Демонстрационные данные':'Мониторинг')+'   ·   '+data.asof+' UTC';
+ $('csv').href='/report.csv'+q;
+ $('cards').innerHTML=data.rows.map(r=>`<article>
+ <div class="line"><h3>${esc(r.title)}</h3><em class="${r.status==='доступен'?'ok':r.status==='сбой'?'bad':''}">${r.status}</em></div>
+ <div class="big">${r.uptime===null?'—':r.uptime.toFixed(3)+'%'}</div>
+ <small>Цель ${r.target}% · ${r.samples} проб</small>
+ <div class="chart">${r.daily.map(([d,p])=>`<i title="${d} · ${p.toFixed(3)}%" style="height:${Math.max(5,p)}%;background:${p<r.target?'#ea805f':'#15a483'}"></i>`).join('')}</div>
+ <div class="line"><small>${r.daily[0]?.[0]??''}</small><small>${r.daily.at(-1)?.[0]??''}</small></div><hr>
+ <p>Простой <b>${r.minutes} мин</b> · ${r.count} инц.<br>Среднее восстановление <b>${r.mttr??'—'} мин</b><br>Потери <b>${r.cost.toLocaleString('ru')} ₽</b></p>
+ <small>Бюджет: ${r.budget} мин (${r.remaining??'—'}%)</small><br><br>
+ <em class="${r.decision==='можно выпускать'?'ok':''}">Релиз · ${r.decision}</em></article>`).join('');
+ const events=data.rows.flatMap(r=>r.incidents.map(e=>({...e,name:r.name,title:r.title}))).sort((a,b)=>b.start-a.start);
+ $('events').innerHTML=events.map(e=>`<tr><td>${e.date}</td><td>${esc(e.title)}</td><td>${e.code??'—'}</td><td>${e.minutes} мин</td><td><em class="${e.closed?'ok':'bad'}">${e.closed?'Закрыт':e.note?'Подтверждён':'Нет восстановления'}</em></td><td><button>${esc(e.note||'Добавить')}</button></td></tr>`).join('')||'<tr><td colspan="6">Нет подтверждённых сбоев</td></tr>';
+ document.querySelectorAll('td button').forEach((b,i)=>b.onclick=async()=>{
+  const {name,start,note:old}=events[i],note=prompt('Причина и принятые меры',old);
+  if(!note)return;
+  const res=await fetch('/note',{method:'POST',headers:{'X-Pulse':'1'},body:JSON.stringify({name,start,note})});
+  if(!res.ok)alert('Не удалось сохранить. Ограничение — 500 символов.');
+  await load();
+ });
+}
+function refresh(){load().catch(()=>$('mode').textContent='Ошибка обновления · данные устарели')}
+$('days').onchange=refresh;refresh();setInterval(refresh,30000);
+</script></html>
