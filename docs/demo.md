@@ -1,6 +1,6 @@
 # PulseWatch · материалы демонстрации
 
-[Запуск](../README.md) · [Проект](project.md) · [Практики](practice.md) · [PR #51](https://github.com/sl4sh73r/git-practice-1/pull/51)
+[Запуск](../README.md) · [Проект](project.md) · [Задачи](sprints.md) · [PR #51](https://github.com/sl4sh73r/git-practice-1/pull/51)
 
 ## Какой сервис требует внимания?
 

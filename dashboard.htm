@@ -25,9 +25,10 @@ footer{margin-top:18px}.table{padding:4px 10px 12px}
 <main><div class="line"><h1>Надёжность сервисов</h1><div>
 <select aria-label="Период" id="days"><option value="1">Сутки</option><option value="7" selected>7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select>
 <a href="/report.csv" id="csv">Скачать CSV ↓</a></div></div>
+<div class="line" style="margin-bottom:18px"><label>Сервис <select id="service"><option value="">Все сервисы</option></select></label><span id="summary" aria-live="polite"></span></div>
 <section id="cards"></section><h2>Журнал инцидентов</h2>
 <div class="table"><table><thead><tr><th>Начало · UTC</th><th>Сервис</th><th>Код</th><th>Простой</th><th>Состояние</th><th>Причина и решение</th></tr></thead><tbody id="events"></tbody></table></div>
-<footer>График показывает долю успешных проб по дням UTC. Инцидент подтверждают две ошибки подряд. Потери рассчитаны по ставке за минуту.</footer></main>
+<footer>Фильтр меняет только экран. CSV включает все сервисы за период. При пропусках положительное решение о выпуске блокируется. График показывает долю успешных проб по дням UTC. Инцидент подтверждают две ошибки подряд. Потери рассчитаны по ставке за минуту.</footer></main>
 <script>
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -38,17 +39,23 @@ async function load(){
  if(id!==version)return;
  $('mode').textContent=(data.demo?'Демонстрационные данные':'Мониторинг')+'   ·   '+data.asof+' UTC';
  $('csv').href='/report.csv'+q;
+ const select=$('service');
+ if(select.options.length===1)data.rows.forEach(r=>select.add(new Option(r.title,r.name)));
+ if(select.value)data.rows=data.rows.filter(r=>r.name===select.value);
+ const sum=k=>data.rows.reduce((a,r)=>a+r[k],0);
+ $('summary').textContent='Инциденты · '+sum('count')+'    /    Оценка потерь · '+sum('cost').toLocaleString('ru')+' ₽';
  $('cards').innerHTML=data.rows.map(r=>`<article>
  <div class="line"><h3>${esc(r.title)}</h3><em class="${r.status==='доступен'?'ok':r.status==='сбой'?'bad':''}">${r.status}</em></div>
  <div class="big">${r.uptime===null?'—':r.uptime.toFixed(3)+'%'}</div>
  <small>Цель ${r.target}% · ${r.samples} проб</small>
+ <div><small>Покрытие ${r.coverage}% · пропуски ${r.missing} · плановые ${r.planned}</small></div>
  <div class="chart">${r.daily.map(([d,p])=>`<i title="${d} · ${p.toFixed(3)}%" style="height:${Math.max(5,p)}%;background:${p<r.target?'#ea805f':'#15a483'}"></i>`).join('')}</div>
  <div class="line"><small>${r.daily[0]?.[0]??''}</small><small>${r.daily.at(-1)?.[0]??''}</small></div><hr>
  <p>Простой <b>${r.minutes} мин</b> · ${r.count} инц.<br>Среднее восстановление <b>${r.mttr??'—'} мин</b><br>Потери <b>${r.cost.toLocaleString('ru')} ₽</b></p>
  <small>Бюджет: ${r.budget} мин (${r.remaining??'—'}%)</small><br><br>
  <em class="${r.decision==='можно выпускать'?'ok':''}">Релиз · ${r.decision}</em></article>`).join('');
  const events=data.rows.flatMap(r=>r.incidents.map(e=>({...e,name:r.name,title:r.title}))).sort((a,b)=>b.start-a.start);
- $('events').innerHTML=events.map(e=>`<tr><td>${e.date}</td><td>${esc(e.title)}</td><td>${e.code??'—'}</td><td>${e.minutes} мин</td><td><em class="${e.closed?'ok':'bad'}">${e.closed?'Закрыт':e.note?'Подтверждён':'Нет восстановления'}</em></td><td><button>${esc(e.note||'Добавить')}</button></td></tr>`).join('')||'<tr><td colspan="6">Нет подтверждённых сбоев</td></tr>';
+ $('events').innerHTML=events.map(e=>`<tr><td>${e.date}</td><td>${esc(e.title)}</td><td>${e.code??'—'}</td><td>${e.minutes} мин</td><td><em class="${e.closed?'ok':'bad'}">${e.closed?'Закрыт':'Нет восстановления'}</em></td><td><button>${esc(e.note||'Добавить')}</button></td></tr>`).join('')||'<tr><td colspan="6">Нет подтверждённых сбоев</td></tr>';
  document.querySelectorAll('td button').forEach((b,i)=>b.onclick=async()=>{
   const {name,start,note:old}=events[i],note=prompt('Причина и принятые меры',old);
   if(!note)return;
@@ -58,5 +65,5 @@ async function load(){
  });
 }
 function refresh(){load().catch(()=>$('mode').textContent='Ошибка обновления · данные устарели')}
-$('days').onchange=refresh;refresh();setInterval(refresh,30000);
+$('service').onchange=refresh;$('days').onchange=refresh;refresh();setInterval(refresh,30000);
 </script></html>
