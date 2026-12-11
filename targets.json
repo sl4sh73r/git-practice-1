@@ -1,0 +1,5 @@
+{
+  "web": {"title":"Витрина","target":99.0,"rate":120,"url":"http://127.0.0.1:8080/health","contains":"OK","team":"SHOP"},
+  "api": {"title":"API заказов","target":99.5,"rate":250,"tcp":["127.0.0.1",8080],"team":"API"},
+  "payments": {"title":"Оплата","target":99.9,"rate":450,"url":"http://127.0.0.1:8080/health","team":"PAY","escalate":10,"maintenance":[]}
+}
