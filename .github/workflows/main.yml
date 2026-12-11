@@ -1,0 +1,40 @@
+name: PulseWatch CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python monitor.py checks.csv
+      - name: Deploy and smoke test on localhost
+        run: |
+          if test -f smoke.py; then python smoke.py; fi
+      - name: Generate API documentation and package
+        run: |
+          mkdir -p dist
+          git archive --format=zip -o dist/PulseWatch.zip HEAD
+          for file in *.py; do python -m pydoc -w "${file%.py}"; done
+          mv *.html dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PulseWatch-${{ github.sha }}
+          path: dist/
+  integrate:
+    if: github.event_name == 'pull_request' && github.head_ref == 'development' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && !github.event.pull_request.draft
+    needs: verify
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr merge "$PR" --merge --match-head-commit "$HEAD"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
